@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Rfp {
+  id          String        @id @default(cuid())
+  title       String
+  brief       String?
+  description String?
+  budget      Int?
+  dueDate     DateTime?
+  issueDate   DateTime?     @default(now())
+  status      String        @default("draft")
+  progress    Int?          @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime?     @updatedAt
+
+  proposals      Proposal[]
+  attachments    LibraryFile[] @relation("RfpAttachments")
+  invitedVendors RfpVendor[]   // NEW
+}
+
+model Vendor {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  createdAt DateTime   @default(now())
+
+  proposals   Proposal[]
+  invitedRfps RfpVendor[]   // NEW
+}
+
+model RfpVendor {
+  id        String   @id @default(cuid())
+  rfpId     String
+  vendorId  String
+  invitedAt DateTime @default(now())
+
+  rfp    Rfp    @relation(fields: [rfpId], references: [id])
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+
+  @@unique([rfpId, vendorId]) // prevents duplicate invitations
+}
+
+model LibraryFile {
+  id        String   @id @default(cuid())
+  filename  String
+  mimetype  String
+  size      Int
+  path      String
+  tags      String[] @default([])
+  createdAt DateTime @default(now())
+
+  rfp    Rfp?   @relation("RfpAttachments", fields: [rfpId], references: [id])
+  rfpId  String?
+}
+
+model Proposal {
+  id        String   @id @default(cuid())
+  rfpId     String
+  vendorId  String
+  content   String?
+  price     Float?
+  score     Float?
+  createdAt DateTime @default(now())
+
+  rfp    Rfp    @relation(fields: [rfpId], references: [id])
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+}
+
+model Embedding {
+  id        String   @id @default(cuid())
+  recordId  String
+  text      String?
+  vector    Json
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,17 @@
+{
+  "name": "a-rfp-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Monorepo for A-RFP — AI-powered RFP Management",
+  "scripts": {
+    "install:all": "pnpm -w install",
+    "dev": "concurrently \"pnpm --filter backend dev\" \"pnpm --filter frontend dev\"",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "build": "pnpm -w run build",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
